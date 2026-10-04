@@ -1,12 +1,14 @@
 import { ComponentType } from "react";
 import { StyleSheet } from "react-native";
-import { ViroARScene, ViroText } from "@reactvision/react-viro";
+import { ViroARScene, ViroImage, ViroText } from "@reactvision/react-viro";
 import AutoPlaneScene from "./AutoPlaneScene";
 import GeospatialAnchorScene from "./GeospatialAnchorScene";
 import ManualPlaneScene from "./ManualPlaneScene";
 import NoPlaneScene from "./NoPlaneScene";
 import PhysicsDemo from "./PhysicsDemo";
 import ShadersScene from "./ShadersScene";
+import WordHuntScene from "./WordHuntScene";
+import { arLabel } from "./arLabels";
 import { SceneProps } from "./types";
 
 const OpeningScene = (props: SceneProps = {}) => {
@@ -16,6 +18,11 @@ const OpeningScene = (props: SceneProps = {}) => {
 
   return (
     <ViroARScene>
+      <ViroImage
+        {...arLabel("ui_title", 0.3)}
+        position={[0, 1.5, -2]}
+        onClick={() => navigateToScene(WordHuntScene)}
+      />
       <ViroText
         text="Auto Plane"
         scale={[0.5, 0.5, 0.5]}
