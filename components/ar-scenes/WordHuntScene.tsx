@@ -5,22 +5,41 @@ import {
   ViroARPlaneSelector,
   ViroAmbientLight,
 } from "@reactvision/react-viro";
-import { arLabel } from "./arLabels";
-import { SceneProps } from "./types";
+import { pickRandomWords } from "../../data/words";
+import { arLabel, wordLabel } from "./arLabels";
+import { SceneProps, Viro3DPoint } from "./types";
 
-// اليوم ١ من «اصطد الكلمة»:
-// اكتشاف سطح → الضغط عليه → تظهر كلمة «لغة» فوقه → الضغط على الكلمة.
+const WORD_COUNT = 3;
+const WORD_HEIGHT = 0.12; // ارتفاع بطاقة الكلمة بالمتر
+
+// مواضع الكلمات حول نقطة اللمس (بالمتر، في إحداثيات السطح):
+// X و Z على السطح نفسه، و Y هو الارتفاع فوقه.
+const WORD_POSITIONS: Viro3DPoint[] = [
+  [-0.35, 0.15, 0.1],
+  [0, 0.3, -0.3],
+  [0.35, 0.15, 0.1],
+];
+
+// اليوم ٢ من «اصطد الكلمة»:
+// اكتشاف سطح → الضغط عليه → تظهر ٣ كلمات حول نقطة اللمس → اصطيادها بالضغط.
 const WordHuntScene = (props: SceneProps = {}) => {
   const { sceneNavigator } = props;
 
-  // هل اختار اللاعب سطحًا؟ (قبلها نعرض التعليمات، بعدها نعرض الكلمة)
-  const [planeSelected, setPlaneSelected] = useState(false);
+  // كلمات هذه الجولة: تُختار عشوائيًا مرة واحدة عند فتح المشهد
+  const [words] = useState(() => pickRandomWords(WORD_COUNT));
+  // معرّفات الكلمات التي اصطادها اللاعب
+  const [foundIds, setFoundIds] = useState<string[]>([]);
   // هل اكتشف ARKit سطحًا واحدًا على الأقل؟ (لتغيير التعليمات)
   const [planeDetected, setPlaneDetected] = useState(false);
-  // هل ضغط اللاعب على الكلمة؟
-  const [found, setFound] = useState(false);
+  // هل اختار اللاعب سطحًا؟ (قبلها نعرض التعليمات، بعدها نعرض الكلمات)
+  const [planeSelected, setPlaneSelected] = useState(false);
 
   const selectorRef = useRef<ViroARPlaneSelector>(null);
+
+  const allFound = foundIds.length === words.length;
+
+  const catchWord = (id: string) =>
+    setFoundIds((prev) => (prev.includes(id) ? prev : [...prev, id]));
 
   return (
     <ViroARScene
@@ -48,34 +67,33 @@ const WordHuntScene = (props: SceneProps = {}) => {
         />
       )}
 
-      {/* كل ما بداخل المحدِّد يُثبَّت على السطح الذي يختاره اللاعب */}
+      {/* كل ما بداخل المحدِّد يُثبَّت على السطح، ومركزه نقطة لمس اللاعب */}
       <ViroARPlaneSelector
         ref={selectorRef}
         minHeight={0.1}
         minWidth={0.1}
-        onPlaneDetected={(plane) => {
-          console.log("[WordHunt] plane detected", plane.width, plane.height);
+        onPlaneDetected={() => {
           setPlaneDetected(true);
           return true;
         }}
-        onPlaneSelected={() => {
-          console.log("[WordHunt] plane selected");
-          setPlaneSelected(true);
-        }}
+        onPlaneSelected={() => setPlaneSelected(true)}
       >
-        {/* الكلمة: 15 سم فوق السطح، وتدور لتواجه اللاعب دائمًا */}
-        <ViroImage
-          {...arLabel(found ? "word_lugha_found" : "word_lugha", 0.15)}
-          position={[0, 0.15, 0]}
-          transformBehaviors={["billboardY"]}
-          onClick={() => setFound(true)}
-        />
-
-        {found && (
+        {words.map((w, i) => (
           <ViroImage
-            {...arLabel("ui_welldone", 0.08)}
-            position={[0, 0.32, 0]}
+            key={w.id}
+            {...wordLabel(w.id, foundIds.includes(w.id), WORD_HEIGHT)}
+            position={WORD_POSITIONS[i % WORD_POSITIONS.length]}
             transformBehaviors={["billboardY"]}
+            onClick={() => catchWord(w.id)}
+          />
+        ))}
+
+        {allFound && (
+          <ViroImage
+            {...arLabel("ui_welldone", 0.1)}
+            position={[0, 0.55, 0]}
+            transformBehaviors={["billboardY"]}
+            ignoreEventHandling
           />
         )}
       </ViroARPlaneSelector>

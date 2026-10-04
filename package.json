@@ -7,7 +7,8 @@
     "android": "expo run:android",
     "ios": "expo run:ios",
     "web": "expo start --web",
-    "lint": "expo lint"
+    "lint": "expo lint",
+    "labels": "node scripts/generate-labels.mjs"
   },
   "dependencies": {
     "@expo/material-symbols": "^0.1.1",

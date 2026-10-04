@@ -1,0 +1,20 @@
+// ملف مولَّد تلقائيًا — لا تعدّليه يدويًا. شغّلي: npm run labels
+export const AR_LABELS = {
+  ui_title: { source: require("../../assets/labels/ui_title.png"), aspect: 3.261 },
+  ui_back: { source: require("../../assets/labels/ui_back.png"), aspect: 1.624 },
+  ui_scan: { source: require("../../assets/labels/ui_scan.png"), aspect: 7.782 },
+  ui_tap: { source: require("../../assets/labels/ui_tap.png"), aspect: 6.635 },
+  ui_welldone: { source: require("../../assets/labels/ui_welldone.png"), aspect: 2.218 },
+  word_masabb: { source: require("../../assets/labels/word_masabb.png"), aspect: 1.714 },
+  word_masabb_found: { source: require("../../assets/labels/word_masabb_found.png"), aspect: 1.714 },
+  word_sarab: { source: require("../../assets/labels/word_sarab.png"), aspect: 1.775 },
+  word_sarab_found: { source: require("../../assets/labels/word_sarab_found.png"), aspect: 1.775 },
+  word_ghayth: { source: require("../../assets/labels/word_ghayth.png"), aspect: 1.396 },
+  word_ghayth_found: { source: require("../../assets/labels/word_ghayth_found.png"), aspect: 1.396 },
+  word_hajeer: { source: require("../../assets/labels/word_hajeer.png"), aspect: 1.579 },
+  word_hajeer_found: { source: require("../../assets/labels/word_hajeer_found.png"), aspect: 1.579 },
+  word_sahar: { source: require("../../assets/labels/word_sahar.png"), aspect: 1.568 },
+  word_sahar_found: { source: require("../../assets/labels/word_sahar_found.png"), aspect: 1.568 },
+  word_waha: { source: require("../../assets/labels/word_waha.png"), aspect: 1.45 },
+  word_waha_found: { source: require("../../assets/labels/word_waha_found.png"), aspect: 1.45 },
+} as const;
