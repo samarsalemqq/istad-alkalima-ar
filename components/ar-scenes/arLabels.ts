@@ -12,6 +12,14 @@ export const arLabel = (key: ArLabelKey, heightMeters: number) => ({
   width: heightMeters * AR_LABELS[key].aspect,
 });
 
-/** صورة كلمة من data/words.json، بنسختها العادية أو «المُصطادة». */
-export const wordLabel = (wordId: string, found: boolean, heightMeters: number) =>
-  arLabel(`word_${wordId}${found ? "_found" : ""}` as ArLabelKey, heightMeters);
+export type WordLabelState = "idle" | "found" | "wrong";
+
+const WORD_SUFFIX: Record<WordLabelState, string> = {
+  idle: "",
+  found: "_found",
+  wrong: "_wrong",
+};
+
+/** صورة كلمة من data/words.json: عادية، خضراء (صحيحة)، أو حمراء (خاطئة). */
+export const wordLabel = (wordId: string, state: WordLabelState, heightMeters: number) =>
+  arLabel(`word_${wordId}${WORD_SUFFIX[state]}` as ArLabelKey, heightMeters);

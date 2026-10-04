@@ -9,6 +9,7 @@ import {
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import OpeningScene from "@/components/ar-scenes/OpeningScene";
+import GameHud from "@/components/GameHud";
 import { useSettings } from "@/contexts/SettingsContext";
 
 const SETTINGS_ICON = Icon.select({
@@ -44,6 +45,7 @@ export default function ARHome() {
         style={styles.arNavigator}
         occlusionMode={occlusionEnabled ? "depthBased" : "disabled"}
       />
+      <GameHud />
       <Host
         matchContents
         style={[styles.settingsButton, { top: insets.top + 16, right: 16 }]}

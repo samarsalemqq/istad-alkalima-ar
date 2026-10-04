@@ -19,6 +19,7 @@ const manifestFile = path.join(root, "components", "ar-scenes", "arLabels.genera
 const STYLES = {
   word: { dpi: 800, background: "rgba(20,24,38,0.82)", padX: 80, height: 280 },
   found: { dpi: 800, background: "rgba(22,101,52,0.92)", padX: 80, height: 280 },
+  wrong: { dpi: 800, background: "rgba(153,27,27,0.92)", padX: 80, height: 280 },
   ui: { dpi: 480, background: "rgba(20,24,38,0.70)", padX: 60, height: 170 },
 };
 
@@ -65,10 +66,11 @@ const ui = JSON.parse(await readFile(path.join(root, "data", "ui-labels.json"), 
 
 const jobs = [
   ...Object.entries(ui).map(([key, v]) => [key, v.text, v.style]),
-  // لكل كلمة صورتان: عادية، وخضراء بعد اصطيادها
+  // لكل كلمة ثلاث صور: عادية، خضراء (إجابة صحيحة)، حمراء (إجابة خاطئة)
   ...words.flatMap((w) => [
     [`word_${w.id}`, w.word, "word"],
     [`word_${w.id}_found`, w.word, "found"],
+    [`word_${w.id}_wrong`, w.word, "wrong"],
   ]),
 ];
 

@@ -7,6 +7,7 @@ import {
 import { StatusBar } from 'expo-status-bar';
 import { useColorScheme } from 'react-native';
 import 'react-native-reanimated';
+import { GameProvider } from '@/contexts/GameContext';
 import { SettingsProvider } from '@/contexts/SettingsContext';
 
 export default function RootLayout() {
@@ -14,6 +15,7 @@ export default function RootLayout() {
 
   return (
     <SettingsProvider>
+      <GameProvider>
       <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
         <Stack screenOptions={{ headerShown: false }}>
           <Stack.Screen name="index" />
@@ -30,6 +32,7 @@ export default function RootLayout() {
             screen overrides this with style="auto". */}
         <StatusBar style="light" />
       </ThemeProvider>
+      </GameProvider>
     </SettingsProvider>
   );
 }
