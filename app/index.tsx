@@ -8,8 +8,10 @@ import {
 } from "@expo/ui/swift-ui/modifiers";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import OpeningScene from "@/components/ar-scenes/OpeningScene";
+import WordHuntScene from "@/components/ar-scenes/WordHuntScene";
 import GameHud from "@/components/GameHud";
+import StartScreen from "@/components/StartScreen";
+import { useGame } from "@/contexts/GameContext";
 import { useSettings } from "@/contexts/SettingsContext";
 
 const SETTINGS_ICON = Icon.select({
@@ -20,6 +22,7 @@ const SETTINGS_ICON = Icon.select({
 export default function ARHome() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const { started, startGame } = useGame();
   const { occlusionEnabled, setOcclusionSupported, setOcclusionEnabled } =
     useSettings();
 
@@ -37,11 +40,14 @@ export default function ARHome() {
     }
   };
 
+  // شاشة البداية أولًا؛ الكاميرا والـAR يبدآن بعد الضغط على «ابدأ»
+  if (!started) return <StartScreen onStart={startGame} />;
+
   return (
     <View style={styles.container}>
       <ViroARSceneNavigator
         ref={handleNavigatorRef}
-        initialScene={{ scene: OpeningScene }}
+        initialScene={{ scene: WordHuntScene }}
         style={styles.arNavigator}
         occlusionMode={occlusionEnabled ? "depthBased" : "disabled"}
       />

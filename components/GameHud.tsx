@@ -1,15 +1,16 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import Fireworks from "@/components/Fireworks";
 import { useGame } from "@/contexts/GameContext";
 
 /**
- * واجهة اللعبة فوق الكاميرا: النقاط، السؤال، ونتيجة الجولة.
+ * واجهة اللعبة فوق الكاميرا: النقاط، التعليمات، ونتيجة الجولة.
  * واجهة React Native عادية (ليست داخل مشهد الـAR)، لذلك يظهر النص العربي
  * فيها صحيحًا ويبقى ثابتًا على الشاشة مهما تحرّك الجوال.
  */
 export default function GameHud() {
   const insets = useSafeAreaInsets();
-  const { phase, score, target, foundIds, words, newRound } = useGame();
+  const { phase, score, foundIds, words, celebrations, newRound, goHome } = useGame();
 
   if (phase === "idle") return null;
 
@@ -19,24 +20,36 @@ export default function GameHud() {
       pointerEvents="box-none"
       style={[styles.root, { paddingTop: insets.top + 16, paddingBottom: insets.bottom + 24 }]}
     >
-      <View pointerEvents="none" style={styles.scorePill}>
-        <Text style={styles.scoreText}>{score}</Text>
-        <Text style={styles.scoreLabel}>نقطة</Text>
+      <View pointerEvents="box-none" style={styles.topRow}>
+        <View pointerEvents="none" style={styles.scorePill}>
+          <Text style={styles.scoreText}>{score}</Text>
+          <Text style={styles.scoreLabel}>نقطة</Text>
+        </View>
+        <Pressable
+          onPress={goHome}
+          hitSlop={8}
+          style={({ pressed }) => [styles.exitPill, pressed && styles.buttonPressed]}
+        >
+          <Text style={styles.exitText}>خروج</Text>
+        </Pressable>
       </View>
 
-      {phase === "playing" && target && (
+      {/* السؤال نفسه معروض داخل مشهد الـAR؛ هنا التعليمات والتقدّم فقط */}
+      {phase === "playing" && (
         <View pointerEvents="none" style={styles.card}>
           <Text style={styles.cardCaption}>
-            ابحثي عن الكلمة التي تعني · {foundIds.length + 1} من {words.length}
+            اسحب الكلمة الصحيحة إلى المربع · {foundIds.length + 1} من {words.length}
           </Text>
-          <Text style={styles.question}>{target.definition}</Text>
         </View>
       )}
+
+      {/* مفرقعات مع كل إجابة صحيحة */}
+      {celebrations > 0 && <Fireworks key={celebrations} />}
 
       {phase === "finished" && (
         <View style={styles.finished}>
           <View style={styles.card}>
-            <Text style={styles.question}>أحسنتِ! اصطدتِ كل الكلمات</Text>
+            <Text style={styles.question}>أحسنت! اصطدت كل الكلمات</Text>
             <Text style={styles.cardCaption}>نتيجتك: {score} نقطة</Text>
           </View>
           <Pressable
@@ -60,8 +73,23 @@ const styles = StyleSheet.create({
     left: 0,
     paddingHorizontal: 16,
   },
+  topRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
+  exitPill: {
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    borderRadius: 999,
+    backgroundColor: "rgba(20,24,38,0.82)",
+  },
+  exitText: {
+    color: "#ffffff",
+    fontSize: 15,
+    fontWeight: "700",
+  },
   scorePill: {
-    alignSelf: "flex-start",
     flexDirection: "row-reverse",
     alignItems: "baseline",
     gap: 6,
