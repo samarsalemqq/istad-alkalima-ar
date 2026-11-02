@@ -1,12 +1,4 @@
 {
-  "ui_title": {
-    "text": "اصطد الكلمة",
-    "style": "word"
-  },
-  "ui_back": {
-    "text": "رجوع",
-    "style": "ui"
-  },
   "ui_scan": {
     "text": "حرّك الجوال ببطء للبحث عن سطح",
     "style": "ui"
@@ -14,13 +6,5 @@
   "ui_tap": {
     "text": "اضغط على المساحة الزرقاء",
     "style": "ui"
-  },
-  "ui_welldone": {
-    "text": "أحسنت!",
-    "style": "found"
-  },
-  "ui_slot": {
-    "text": "؟",
-    "style": "slot"
   }
 }

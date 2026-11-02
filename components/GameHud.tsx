@@ -10,7 +10,8 @@ import { useGame } from "@/contexts/GameContext";
  */
 export default function GameHud() {
   const insets = useSafeAreaInsets();
-  const { phase, score, foundIds, words, celebrations, newRound, goHome } = useGame();
+  const { phase, score, foundIds, questionOrder, wrongId, celebrations, newRound, goHome } =
+    useGame();
 
   if (phase === "idle") return null;
 
@@ -36,10 +37,18 @@ export default function GameHud() {
 
       {/* السؤال نفسه معروض داخل مشهد الـAR؛ هنا التعليمات والتقدّم فقط */}
       {phase === "playing" && (
-        <View pointerEvents="none" style={styles.card}>
-          <Text style={styles.cardCaption}>
-            اسحب الكلمة الصحيحة إلى المربع · {foundIds.length + 1} من {words.length}
-          </Text>
+        <View pointerEvents="none" style={styles.playing}>
+          <View style={styles.card}>
+            <Text style={styles.cardCaption}>
+              اقرأ السؤال في الغرفة، ثم امش وقِف داخل دائرة الجواب الصحيح ·{" "}
+              {foundIds.length + 1} من {questionOrder.length}
+            </Text>
+          </View>
+          {wrongId && (
+            <View style={styles.tryAgain}>
+              <Text style={styles.tryAgainText}>جرّب مرة ثانية!</Text>
+            </View>
+          )}
         </View>
       )}
 
@@ -133,6 +142,23 @@ const styles = StyleSheet.create({
   finished: {
     flex: 1,
     justifyContent: "space-between",
+  },
+  playing: {
+    flex: 1,
+    justifyContent: "space-between",
+  },
+  tryAgain: {
+    alignSelf: "center",
+    paddingHorizontal: 22,
+    paddingVertical: 12,
+    borderRadius: 999,
+    backgroundColor: "rgba(234,88,12,0.92)",
+  },
+  tryAgainText: {
+    color: "#ffffff",
+    fontSize: 20,
+    fontWeight: "800",
+    writingDirection: "rtl",
   },
   button: {
     alignSelf: "center",

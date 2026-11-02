@@ -7,19 +7,24 @@ import {
   useState,
   ReactNode,
 } from "react";
-import { pickRandomWords, Word } from "@/data/words";
+import { SAMPLE_QUESTIONS } from "@/data/sampleRound";
+import type { Word } from "@/data/words";
 
-export const WORDS_PER_ROUND = 3;
 const CORRECT_POINTS = 100;
-const WRONG_PENALTY = 25;
+// لا خصم على الخطأ: اللعبة للأطفال، والخطأ فرصة للمحاولة مرة أخرى
+const WRONG_PENALTY = 0;
 const WRONG_FLASH_MS = 700;
 
 export type GamePhase = "idle" | "placing" | "playing" | "finished";
 
 type GameState = {
   phase: GamePhase;
+  /** اختيارات السؤال الحالي */
   words: Word[];
+  /** الكلمات المطلوبة في الجولة، بترتيب الأسئلة */
   questionOrder: string[];
+  /** اختيارات كل سؤال، بمعرّف كلمته المطلوبة */
+  choicesByTarget: Record<string, Word[]>;
   foundIds: string[];
   wrongId: string | null;
   score: number;
@@ -35,21 +40,16 @@ type Action =
   | { type: "newRound" }
   | { type: "leave" };
 
-const shuffle = <T,>(items: T[]): T[] => {
-  const out = [...items];
-  for (let i = out.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [out[i], out[j]] = [out[j], out[i]];
-  }
-  return out;
-};
-
+// الجولة = أسئلة العرض الثابتة (data/sampleRound.ts)؛ لكل سؤال اختياراته الخاصة
 const freshRound = (phase: GamePhase, score: number): GameState => {
-  const words = pickRandomWords(WORDS_PER_ROUND);
+  const choicesByTarget: Record<string, Word[]> = {};
+  for (const q of SAMPLE_QUESTIONS) choicesByTarget[q.target.id] = q.choices;
+  const questionOrder = SAMPLE_QUESTIONS.map((q) => q.target.id);
   return {
     phase,
-    words,
-    questionOrder: shuffle(words.map((w) => w.id)),
+    words: choicesByTarget[questionOrder[0]],
+    questionOrder,
+    choicesByTarget,
     foundIds: [],
     wrongId: null,
     score,
@@ -61,6 +61,7 @@ const idleState: GameState = {
   phase: "idle",
   words: [],
   questionOrder: [],
+  choicesByTarget: {},
   foundIds: [],
   wrongId: null,
   score: 0,
@@ -80,12 +81,17 @@ function reducer(state: GameState, action: Action): GameState {
       if (state.phase !== "playing") return state;
       if (action.id === currentTargetId(state)) {
         const foundIds = [...state.foundIds, action.id];
+        const finished = foundIds.length === state.questionOrder.length;
         return {
           ...state,
           foundIds,
           wrongId: null,
+          // السؤال التالي يأتي باختياراته الخاصة
+          words: finished
+            ? state.words
+            : state.choicesByTarget[state.questionOrder[foundIds.length]],
           score: state.score + CORRECT_POINTS,
-          phase: foundIds.length === state.words.length ? "finished" : "playing",
+          phase: finished ? "finished" : "playing",
         };
       }
       return {

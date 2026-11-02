@@ -1,8 +1,47 @@
 [
-  { "id": "masabb", "word": "مَصَبّ", "definition": "المكان الذي يلتقي فيه النهر بالبحر" },
-  { "id": "sarab", "word": "سَراب", "definition": "ما يُرى في الصحراء كأنه ماء وليس بماء" },
-  { "id": "ghayth", "word": "غَيْث", "definition": "المطر الذي يأتي بالخير" },
-  { "id": "hajeer", "word": "هَجير", "definition": "شدة الحر في منتصف النهار" },
-  { "id": "sahar", "word": "سَحَر", "definition": "آخر الليل قبيل الفجر" },
-  { "id": "waha", "word": "واحة", "definition": "أرض خضراء فيها ماء وسط الصحراء" }
+  {
+    "id": "saghir",
+    "word": "صَغير",
+    "definition": "ما ضِدّ كلمة «كبير»؟"
+  },
+  {
+    "id": "taweel",
+    "word": "طَويل",
+    "definition": "ما ضِدّ كلمة «قصير»؟"
+  },
+  {
+    "id": "qawi",
+    "word": "قَوِيّ",
+    "definition": "ما ضِدّ كلمة «ضعيف»؟"
+  },
+  {
+    "id": "barid",
+    "word": "بارِد",
+    "definition": "ما ضِدّ كلمة «حارّ»؟"
+  },
+  {
+    "id": "jameel",
+    "word": "جَميل",
+    "definition": "ما ضِدّ كلمة «قبيح»؟"
+  },
+  {
+    "id": "saree",
+    "word": "سَريع",
+    "definition": "ما ضِدّ كلمة «بطيء»؟"
+  },
+  {
+    "id": "tuffah",
+    "word": "تُفّاح",
+    "definition": "أيُّها فاكهة؟"
+  },
+  {
+    "id": "jazar",
+    "word": "جَزَر",
+    "definition": "أيُّها من الخُضار؟"
+  },
+  {
+    "id": "khubz",
+    "word": "خُبْز",
+    "definition": "أيُّها نصنعه من الدقيق؟"
+  }
 ]

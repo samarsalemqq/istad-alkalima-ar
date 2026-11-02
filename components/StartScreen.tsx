@@ -3,8 +3,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 const STEPS = [
   "وجّه الكاميرا إلى الأرض أو الطاولة",
-  "اضغط على السطح لتظهر لوحة السؤال",
-  "اسحب الكلمة الصحيحة إلى المربع",
+  "اضغط على الأرض لتظهر لوحة السؤال والدوائر",
+  "امش وقِف داخل دائرة الجواب الصحيح",
 ];
 
 // كلمات زخرفية في الخلفية
@@ -34,7 +34,7 @@ export default function StartScreen({ onStart }: Props) {
       <View style={styles.hero}>
         <Text style={styles.badge}>لعبة واقع معزّز</Text>
         <Text style={styles.title}>اصطد الكلمة</Text>
-        <Text style={styles.tagline}>كلمات عربية تظهر في غرفتك… ضع كل كلمة في مكانها</Text>
+        <Text style={styles.tagline}>اقرأ السؤال في غرفتك… وقِف على الجواب الصحيح</Text>
       </View>
 
       <View style={styles.steps}>
