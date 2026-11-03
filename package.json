@@ -13,6 +13,7 @@
   "dependencies": {
     "@expo/material-symbols": "^0.1.1",
     "@expo/ui": "~57.0.19",
+    "@ksaa-nlp/gamehub-react-native-sdk": "^1.1.1",
     "@reactvision/react-viro": "^3.0.0",
     "expo": "^57.0.24",
     "expo-build-properties": "~57.0.21",
@@ -29,6 +30,7 @@
     "react-native-reanimated": "4.5.1",
     "react-native-safe-area-context": "~5.7.0",
     "react-native-screens": "~4.26.0",
+    "react-native-view-shot": "^5.1.0",
     "react-native-web": "~0.21.0",
     "react-native-worklets": "0.10.1"
   },

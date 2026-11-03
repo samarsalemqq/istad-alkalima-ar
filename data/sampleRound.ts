@@ -1,12 +1,14 @@
 import { WORDS, type Word } from "./words";
 
-// جولة العرض: ثلاثة أسئلة ثابتة لطلاب الابتدائي، ولكل سؤال ثلاث كلمات خاصة به.
+// جولة العرض: خمسة أسئلة ثابتة (بطول الجولة ROUND_SIZE) لطلاب الابتدائي، ولكل سؤال ثلاث كلمات خاصة به.
 // نص السؤال هو حقل "definition" للكلمة المطلوبة في data/words.json.
 // لتغيير الأسئلة: عدّل المعرّفات هنا.
 const SAMPLE: { target: string; others: [string, string] }[] = [
   { target: "saghir", others: ["taweel", "qawi"] }, // ما ضدّ كلمة «كبير»؟
   { target: "barid", others: ["jameel", "saree"] }, // ما ضدّ كلمة «حارّ»؟
   { target: "tuffah", others: ["jazar", "khubz"] }, // أيّها فاكهة؟
+  { target: "saree", others: ["qawi", "jameel"] }, // ما ضدّ كلمة «بطيء»؟
+  { target: "jazar", others: ["tuffah", "khubz"] }, // أيّها من الخُضار؟
 ];
 
 const byId = (id: string): Word => {

@@ -10,21 +10,5 @@ export const arLabel = (key: ArLabelKey, heightMeters: number) => ({
   width: heightMeters * AR_LABELS[key].aspect,
 });
 
-/**  ViroImage لنصٍّ ما بعرض معيّن بالمتر (الارتفاع يُحسب تلقائيًا). */
-export const arLabelByWidth = (key: ArLabelKey, widthMeters: number) => ({
-  source: AR_LABELS[key].source,
-  width: widthMeters,
-  height: widthMeters / AR_LABELS[key].aspect,
-});
-
+/** حالة صورة الكلمة: عادية، خضراء (صحيحة)، أو حمراء (خاطئة) */
 export type WordLabelState = "idle" | "found" | "wrong";
-
-const WORD_SUFFIX: Record<WordLabelState, string> = {
-  idle: "",
-  found: "_found",
-  wrong: "_wrong",
-};
-
-/** صورة كلمة من data/words.json: عادية، خضراء (صحيحة)، أو حمراء (خاطئة). */
-export const wordLabel = (wordId: string, state: WordLabelState, heightMeters: number) =>
-  arLabel(`word_${wordId}${WORD_SUFFIX[state]}` as ArLabelKey, heightMeters);
