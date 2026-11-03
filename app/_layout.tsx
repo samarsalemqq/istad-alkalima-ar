@@ -6,12 +6,14 @@ import {
 } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useColorScheme } from 'react-native';
+import { useFonts } from 'expo-font';
 import 'react-native-reanimated';
 import { GameProvider } from '@/contexts/GameContext';
 import { SettingsProvider } from '@/contexts/SettingsContext';
 
 export default function RootLayout() {
   const colorScheme = useColorScheme();
+  useFonts({ 'Tajawal-Bold': require('../assets/fonts/Tajawal-Bold.ttf') });
 
   return (
     <SettingsProvider>
@@ -23,8 +25,8 @@ export default function RootLayout() {
             name="settings"
             options={{
               headerShown: true,
-              title: 'Settings',
-              headerBackTitle: 'Back',
+              title: 'الإعدادات',
+              headerBackTitle: 'رجوع',
             }}
           />
         </Stack>

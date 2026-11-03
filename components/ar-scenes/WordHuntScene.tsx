@@ -10,7 +10,7 @@ import {
   ViroSound,
 } from "@reactvision/react-viro";
 import { useGame } from "@/contexts/GameContext";
-import { arLabel, arLabelByWidth, wordLabel, type ArLabelKey } from "./arLabels";
+import { arLabel } from "./arLabels";
 import { SceneProps, Viro3DPoint } from "./types";
 
 // تخطيط الساحة (بالمتر، في إحداثيات الساحة: X يمين، Y أعلى، Z نحو اللاعب):
@@ -68,7 +68,9 @@ const worldToArena = (p: Viro3DPoint, arena: Arena): Viro3DPoint => {
 /** في أي دائرة يقف اللاعب؟ (رقمها، أو null) */
 const circleAt = (feet: Viro3DPoint): number | null => {
   const i = CIRCLE_CENTERS.findIndex(
-    (c) => Math.hypot(feet[0] - c[0], feet[2] - c[2]) < CIRCLE_RADIUS + INSIDE_MARGIN,
+    (c) =>
+      Math.hypot(feet[0] - c[0], feet[2] - c[2]) <
+      CIRCLE_RADIUS + INSIDE_MARGIN,
   );
   return i === -1 ? null : i;
 };
@@ -80,6 +82,7 @@ const WordHuntScene = (_props: SceneProps = {}) => {
   const {
     phase,
     words,
+    question,
     target,
     foundIds,
     wrongId,
@@ -99,7 +102,10 @@ const WordHuntScene = (_props: SceneProps = {}) => {
   const selectorRef = useRef<ViroARPlaneSelector>(null);
   const cameraPosition = useRef<Viro3DPoint>([0, 0, 0]);
   // متابعة الوقوف داخل الدوائر
-  const dwell = useRef<{ circle: number | null; since: number }>({ circle: null, since: 0 });
+  const dwell = useRef<{ circle: number | null; since: number }>({
+    circle: null,
+    since: 0,
+  });
   // بعد كل سؤال جديد أو خطأ: يجب أن يخرج اللاعب من الدوائر أولًا قبل احتساب إجابة جديدة
   const needsExit = useRef(true);
   const lastQuestionKey = useRef("");
@@ -175,7 +181,7 @@ const WordHuntScene = (_props: SceneProps = {}) => {
     }
   };
 
-  const showArena = arena && phase === "playing" && target;
+  const showArena = arena && phase === "playing" && question && target;
 
   return (
     <ViroARScene
@@ -189,29 +195,52 @@ const WordHuntScene = (_props: SceneProps = {}) => {
     >
       <ViroAmbientLight color="#ffffff" intensity={200} />
 
-      {/* paused={false} ضروري: الصوت في ViroReact يبدأ متوقفًا افتراضيًا */}
-      {celebrations > 0 && phase !== "finished" && (
-        <ViroSound
-          key={`celebrate-${celebrations}`}
-          source={SOUND_CELEBRATE}
-          paused={false}
-          volume={1}
-        />
-      )}
-      {wrongCount > 0 && (
-        <ViroSound key={`wrong-${wrongCount}`} source={SOUND_WRONG} paused={false} volume={1} />
-      )}
-      {phase === "finished" && (
-        <ViroSound key={`win-${celebrations}`} source={SOUND_WIN} paused={false} volume={1} />
-      )}
+      {/*
+        كل عنصر يظهر ويختفي داخل ViroNode ثابت خاص به: جسر Viro القديم يتعطّل
+        (insertReactSubview خارج الحدود) إذا أُضيف عنصر وحُذف آخر في نفس الأب
+        وفي نفس التحديث، كما يحدث عند نهاية الجولة. لا تضع عناصر شرطية هنا مباشرة.
+        paused={false} ضروري: الصوت في ViroReact يبدأ متوقفًا افتراضيًا.
+      */}
+      <ViroNode>
+        {celebrations > 0 && phase !== "finished" && (
+          <ViroSound
+            key={`celebrate-${celebrations}`}
+            source={SOUND_CELEBRATE}
+            paused={false}
+            volume={1}
+          />
+        )}
+      </ViroNode>
+      <ViroNode>
+        {wrongCount > 0 && (
+          <ViroSound
+            key={`wrong-${wrongCount}`}
+            source={SOUND_WRONG}
+            paused={false}
+            volume={1}
+          />
+        )}
+      </ViroNode>
+      <ViroNode>
+        {phase === "finished" && (
+          <ViroSound
+            key={`win-${celebrations}`}
+            source={SOUND_WIN}
+            paused={false}
+            volume={1}
+          />
+        )}
+      </ViroNode>
 
-      {!arena && (
-        <ViroImage
-          {...arLabel(planeDetected ? "ui_tap" : "ui_scan", 0.12)}
-          position={[0, 0.5, -2]}
-          ignoreEventHandling
-        />
-      )}
+      <ViroNode>
+        {!arena && (
+          <ViroImage
+            {...arLabel(planeDetected ? "ui_tap" : "ui_scan", 0.12)}
+            position={[0, 0.5, -2]}
+            ignoreEventHandling
+          />
+        )}
+      </ViroNode>
 
       <ViroARPlaneSelector
         ref={selectorRef}
@@ -226,55 +255,83 @@ const WordHuntScene = (_props: SceneProps = {}) => {
           const cam = cameraPosition.current;
           // الساحة تواجه مكان اللاعب لحظة وضعها
           const yawDeg =
-            (Math.atan2(cam[0] - origin[0], cam[2] - origin[2]) * 180) / Math.PI;
+            (Math.atan2(cam[0] - origin[0], cam[2] - origin[2]) * 180) /
+            Math.PI;
           setArena({ origin, yawDeg });
           surfacePlaced();
         }}
       />
 
-      {showArena && (
-        <ViroNode position={arena.origin} rotation={[0, arena.yawDeg, 0]}>
-          {/* لوحة السؤال على عمود؛ اللوحة تدور لتواجه اللاعب أينما وقف */}
-          <ViroBox
-            position={[QUESTION_POSITION[0], POLE_HEIGHT / 2, QUESTION_POSITION[2]]}
-            width={0.035}
-            height={POLE_HEIGHT}
-            length={0.035}
-            materials={["questionPole"]}
-          />
-          <ViroNode position={QUESTION_POSITION} transformBehaviors={["billboardY"]}>
-            <ViroImage
-              key={target.id}
-              {...arLabelByWidth(`def_${target.id}` as ArLabelKey, QUESTION_WIDTH)}
-              ignoreEventHandling
+      <ViroNode>
+        {showArena && (
+          <ViroNode position={arena.origin} rotation={[0, arena.yawDeg, 0]}>
+            {/* لوحة السؤال على عمود؛ اللوحة تدور لتواجه اللاعب أينما وقف */}
+            <ViroBox
+              position={[
+                QUESTION_POSITION[0],
+                POLE_HEIGHT / 2,
+                QUESTION_POSITION[2],
+              ]}
+              width={0.035}
+              height={POLE_HEIGHT}
+              length={0.035}
+              materials={["questionPole"]}
             />
-          </ViroNode>
+            <ViroNode
+              position={QUESTION_POSITION}
+              transformBehaviors={["billboardY"]}
+            >
+              <ViroImage
+                key={question.id}
+                source={question.prompt.source}
+                width={QUESTION_WIDTH}
+                height={QUESTION_WIDTH / question.prompt.aspect}
+                ignoreEventHandling
+              />
+            </ViroNode>
 
-          {/* الدوائر على الأرض، وفوق كل دائرة كلمتها */}
-          {words.map((w, i) => {
-            const center = CIRCLE_CENTERS[i % CIRCLE_CENTERS.length];
-            const state =
-              celebratingId === w.id ? "found" : wrongId === w.id ? "wrong" : "idle";
-            const circleSource =
-              state === "found" ? CIRCLE_CORRECT : state === "wrong" ? CIRCLE_WRONG : CIRCLES[i];
-            return (
-              <ViroNode key={`${questionKey}-${w.id}`} position={center}>
-                <ViroImage
-                  source={circleSource}
-                  width={CIRCLE_RADIUS * 2}
-                  height={CIRCLE_RADIUS * 2}
-                  position={[0, 0.01, 0]}
-                  rotation={[-90, 0, 0]}
-                  ignoreEventHandling
-                />
-                <ViroNode position={[0, WORD_LIFT, 0]} transformBehaviors={["billboardY"]}>
-                  <ViroImage {...wordLabel(w.id, state, WORD_HEIGHT)} ignoreEventHandling />
+            {/* الدوائر على الأرض، وفوق كل دائرة كلمتها */}
+            {words.map((w, i) => {
+              const center = CIRCLE_CENTERS[i % CIRCLE_CENTERS.length];
+              const state =
+                celebratingId === w.id
+                  ? "found"
+                  : wrongId === w.id
+                    ? "wrong"
+                    : "idle";
+              const circleSource =
+                state === "found"
+                  ? CIRCLE_CORRECT
+                  : state === "wrong"
+                    ? CIRCLE_WRONG
+                    : CIRCLES[i];
+              return (
+                <ViroNode key={`${questionKey}-${w.id}`} position={center}>
+                  <ViroImage
+                    source={circleSource}
+                    width={CIRCLE_RADIUS * 2}
+                    height={CIRCLE_RADIUS * 2}
+                    position={[0, 0.01, 0]}
+                    rotation={[-90, 0, 0]}
+                    ignoreEventHandling
+                  />
+                  <ViroNode
+                    position={[0, WORD_LIFT, 0]}
+                    transformBehaviors={["billboardY"]}
+                  >
+                    <ViroImage
+                      source={w.labels[state].source}
+                      height={WORD_HEIGHT}
+                      width={WORD_HEIGHT * w.labels[state].aspect}
+                      ignoreEventHandling
+                    />
+                  </ViroNode>
                 </ViroNode>
-              </ViroNode>
-            );
-          })}
-        </ViroNode>
-      )}
+              );
+            })}
+          </ViroNode>
+        )}
+      </ViroNode>
     </ViroARScene>
   );
 };

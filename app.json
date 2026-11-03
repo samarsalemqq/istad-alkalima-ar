@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "ViroReact Starter Kit",
+    "name": "اصطد الكلمة",
     "slug": "viroreact-starter-kit",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -54,10 +54,10 @@
             "xRMode": "AR"
           },
           "ios": {
-            "cameraUsagePermission": "Starter Kit uses your camera for AR experiences.",
-            "microphoneUsagePermission": "Starter Kit uses your microphone for AR experiences.",
-            "photosPermission": "Starter Kit would like to read photos for AR experiences.",
-            "savePhotosPermission": "Starter Kit would like to save photos to your library during AR experiences."
+            "cameraUsagePermission": "تستخدم «اصطد الكلمة» الكاميرا لتعرض لوحة السؤال ودوائر الأجوبة على أرض غرفتك.",
+            "microphoneUsagePermission": "لا تسجّل «اصطد الكلمة» أي صوت؛ يطلب نظام الواقع المعزّز هذا الإذن فقط.",
+            "photosPermission": "لا تقرأ «اصطد الكلمة» صورك؛ يطلب نظام الواقع المعزّز هذا الإذن فقط.",
+            "savePhotosPermission": "لا تحفظ «اصطد الكلمة» صورًا في مكتبتك دون طلبك."
           },
           "googleCloudApiKey": "Your Google Cloud API Key",
           "provider": "reactvision",

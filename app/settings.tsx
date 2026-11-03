@@ -16,8 +16,8 @@ export default function Settings() {
           <ListItem
             supportingText={
               occlusionUnsupported
-                ? "Depth-based occlusion is not supported on this device"
-                : "Enable depth-based occlusion for AR objects"
+                ? "جهازك لا يدعم هذه الميزة"
+                : "تختفي الكلمات والدوائر خلف الأثاث والأشخاص كما في الواقع"
             }
             trailing={
               <Switch
@@ -27,7 +27,7 @@ export default function Settings() {
               />
             }
           >
-            Occlusion
+            إخفاء الكلمات خلف الأشياء
           </ListItem>
         </List>
       </Host>
